@@ -369,20 +369,26 @@ public class VoiceToHotkeyCoreTests(ITestOutputHelper output)
     }
 
     [Fact]
-    public void OverlayClickThroughLogic_DisablesTransparencyOnCtrlOrActiveDrag_AndRestoresWhenReleased()
+    public void OverlayPointerAction_ClickTogglesMute_AndCtrlOrUnlockedMoveDragsOrb()
     {
-        // Locked (Fijo) with no Ctrl and not dragging -> click-through enabled
-        Assert.True(OverlayWindow.ShouldEnableWin32ClickThrough(isLockedClickThrough: true, isCtrlHeld: false, isDraggingOrb: false));
+        // Locked (Fijo) normal click -> toggles Voice Detection ON/OFF (Green/Red)
+        Assert.Equal(
+            OrbPointerAction.ToggleMute,
+            OverlayWindow.ResolveOrbPointerAction(isPositionLocked: true, isCtrlHeld: false, exceededDragThreshold: false));
 
-        // Locked (Fijo) while holding Ctrl -> click-through temporarily lifted so Ctrl+Left Click drags cleanly
-        Assert.False(OverlayWindow.ShouldEnableWin32ClickThrough(isLockedClickThrough: true, isCtrlHeld: true, isDraggingOrb: false));
+        // Locked (Fijo) with Ctrl + Click -> drags the Mini-Orb immediately
+        Assert.Equal(
+            OrbPointerAction.StartDrag,
+            OverlayWindow.ResolveOrbPointerAction(isPositionLocked: true, isCtrlHeld: true, exceededDragThreshold: false));
 
-        // Locked (Fijo) if Ctrl is released mid-drag while still dragging -> keeps hit-test alive until mouse release
-        Assert.False(OverlayWindow.ShouldEnableWin32ClickThrough(isLockedClickThrough: true, isCtrlHeld: false, isDraggingOrb: true));
-        Assert.False(OverlayWindow.ShouldEnableWin32ClickThrough(isLockedClickThrough: true, isCtrlHeld: true, isDraggingOrb: true));
+        // Unlocked (Mover) short click -> toggles Mute without unintended move
+        Assert.Equal(
+            OrbPointerAction.ToggleMute,
+            OverlayWindow.ResolveOrbPointerAction(isPositionLocked: false, isCtrlHeld: false, exceededDragThreshold: false));
 
-        // Unlocked (Mover) -> never uses Win32 click-through regardless of Ctrl state
-        Assert.False(OverlayWindow.ShouldEnableWin32ClickThrough(isLockedClickThrough: false, isCtrlHeld: false, isDraggingOrb: false));
-        Assert.False(OverlayWindow.ShouldEnableWin32ClickThrough(isLockedClickThrough: false, isCtrlHeld: true, isDraggingOrb: false));
+        // Unlocked (Mover) click + move past threshold -> drags cleanly
+        Assert.Equal(
+            OrbPointerAction.StartDrag,
+            OverlayWindow.ResolveOrbPointerAction(isPositionLocked: false, isCtrlHeld: false, exceededDragThreshold: true));
     }
 }

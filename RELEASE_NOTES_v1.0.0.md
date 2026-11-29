@@ -16,7 +16,7 @@
 ## ✨ Qué incluye esta versión
 
 - **Doble motor sin interferencia (`ES` / `EN`):** Alterna con un clic entre **Moonshine v2 Base Español** (alta precisión en español latino + AGC) y **Vosk EN** (disparo ultrarrápido `<60 ms` en inglés).
-- **Mini-Orbe Overlay In-Game (`🔮 Overlay`):** Orbe flotante *Always-on-Top* con toast estilo *WeakAuras*. Funciona en modo **`🔒 Fijo`** (*click-through* transparente a los clics del juego) y se puede reposicionar en cualquier momento con **`Ctrl + Click Izquierdo`** sobre el orbe (o activando `🔓 Mover`).
+- **Mini-Orbe Overlay In-Game (`🔮 Overlay`):** Orbe flotante *Always-on-Top* con toast estilo *WeakAuras*. Haz **clic en el Mini-Orbe** para activar/pausar la detección de voz sin quitar el foco del juego (**Verde = escuchando**, **Rojo = desactivado**) y usa **`Ctrl + Click Izquierdo`** (o `🔓 Mover`) para moverlo libremente.
 - **Botón `🎙️ Aprender` (Auto-Alias Fonético):** Graba una palabra frente al micrófono y agrega automáticamente cómo la interpreta el motor de voz.
 - **Umbral Visual de Ruido (`Noise Gate`):** Arrastra (o usa la rueda del mouse sobre) la aguja dorada en la barra de energía del micrófono (`0%–60%`) para bloquear ruidos de fondo.
 - **Feedback de Sonido RPG por Comando:** Efectos sintetizados integrados (`Arcane Chime`, `Fire Pulse`, `Healing Aura`, `Tactical Rune`) con prueba inmediata `🔊`.
@@ -28,7 +28,7 @@
 
 | Acción | Atajo predeterminado |
 | :--- | :--- |
-| **Mutear / Desmutear micrófono** | `F9` (o clic en el Orbe principal) |
+| **Mutear / Desmutear micrófono** | `F9` o clic directo en el Mini-Orbe / Orbe principal (**Verde** ⇄ **Rojo**) |
 | **Push-to-Talk (PTT)** | `Mouse4` (botón lateral) |
 | **Mover el Mini-Orbe en modo `🔒 Fijo`** | Mantener **`Ctrl + Click Izquierdo`** sobre el Mini-Orbe |
 | **Ajustar Noise Gate** | Arrastrar la línea dorada sobre la barra de audio |

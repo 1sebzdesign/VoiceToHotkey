@@ -27,7 +27,7 @@
                     Margin="0,0,0,4"
                     Cursor="SizeAll"
                     MouseLeftButtonDown="RootDragSurface_MouseLeftButtonDown">
-                <TextBlock Text="🔓 Arrastra (o Ctrl+Click en modo Fijo)"
+                <TextBlock Text="🔓 Arrastra para mover (Click = Mutear)"
                            Foreground="#F0D075"
                            FontSize="10.5"
                            FontWeight="SemiBold"/>
@@ -39,7 +39,10 @@
                       Width="52"
                       Height="52"
                       Background="#01000000"
-                      MouseLeftButtonDown="RootDragSurface_MouseLeftButtonDown">
+                      Cursor="Hand"
+                      MouseLeftButtonDown="RootDragSurface_MouseLeftButtonDown"
+                      MouseMove="MiniOrbHitGrid_MouseMove"
+                      MouseLeftButtonUp="MiniOrbHitGrid_MouseLeftButtonUp">
                     <Ellipse Width="46" Height="46"
                              HorizontalAlignment="Center"
                              VerticalAlignment="Center"

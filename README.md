@@ -33,9 +33,9 @@ Si solo quieres usar la aplicación con tus amigos **sin instalar Visual Studio 
 - **Inyección real por Hardware Scan Codes (`Win32 SendInput`):**
   - Compatible con videojuegos en ventana o pantalla completa sin bordes (`KEYEVENTF_SCANCODE` + `KEYEVENTF_EXTENDEDKEY`), modificadores (`Ctrl`, `Shift`, `Alt`, `Win`), botones del mouse (`Click Izquierdo`, `Click Derecho`, `Mouse Central`, `Mouse4`, `Mouse5`) y modos *Tap* o *Toggle (Mantener)*.
   - Botón rápido **`🛡️ Elevar a Admin`** en caso de que el juego ejecute como Administrador.
-- **Mini-Orbe Overlay In-Game (`Always-on-Top` & `Click-Through`):**
-  - Orbe arcano flotante de 52×52 px con indicador de idioma y toast estilo *WeakAuras* al disparar comandos.
-  - Modo **`🔒 Fijo`** (*click-through* para no estorbar tus clics en combate), **`🔓 Mover`** o **`Ctrl + Click Izquierdo`** directamente sobre el orbe para arrastrarlo en cualquier momento sin robar foco al juego.
+- **Mini-Orbe Overlay In-Game (`Always-on-Top`):**
+  - Orbe arcano flotante de 52×52 px con indicador de idioma y toast estilo *WeakAuras* al disparar comandos (los toasts y el entorno dejan pasar tus clics al juego).
+  - **Haz clic sobre el Mini-Orbe** para activar o pausar la detección de voz sin quitar el foco del juego (**Verde = activo**, **Rojo = muteado**), y usa **`Ctrl + Click Izquierdo`** (o `🔓 Mover`) para arrastrarlo a cualquier posición.
 - **Botón `🎙️ Aprender` (Auto-Alias Fonético):**
   - Graba rápidamente cómo pronuncias una palabra junto a **Casilla ES** o **Casilla EN** (en inglés usa vocabulario abierto para descubrir cómo te escucha el motor) y añade el alias automáticamente sin borrar tus keywords previas.
 - **Umbral Visual de Ruido (`Noise Gate`):**

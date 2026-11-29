@@ -338,6 +338,7 @@ public partial class MainWindow : Window
         }
 
         RefreshStatusVisuals();
+        _overlayWindow?.ShowStatusToast(_voiceService.IsMuted);
         AppendLog(_voiceService.IsMuted ? "🔇 Micrófono MUTEADO." : "🎙️ Micrófono REACTIVADO.");
     }
 
@@ -478,7 +479,7 @@ public partial class MainWindow : Window
         if (_config.OverlayEnabled)
         {
             ShowOrCreateOverlay();
-            AppendLog("🔮 Mini-Orbe Overlay ACTIVADO (mantén Ctrl + Click Izquierdo sobre el orbe para moverlo en cualquier momento).");
+            AppendLog("🔮 Mini-Orbe Overlay ACTIVADO (Click = Activar/Desactivar voz Verde/Rojo, Ctrl + Click = Mover).");
         }
         else
         {
@@ -499,8 +500,8 @@ public partial class MainWindow : Window
         UpdateOverlayControlsUi();
 
         AppendLog(_config.OverlayClickThrough
-            ? "🔒 Mini-Orbe fijado en click-through (mantén Ctrl + Click Izquierdo sobre el orbe si deseas reubicarlo)."
-            : "🔓 Mini-Orbe desbloqueado: arrástralo directamente o usa Ctrl + Click Izquierdo.");
+            ? "🔒 Mini-Orbe fijado (Click = Activar/Desactivar voz Verde/Rojo, Ctrl + Click = Mover)."
+            : "🔓 Mini-Orbe desbloqueado (Click = Activar/Desactivar voz Verde/Rojo, arrastre libre o Ctrl + Click = Mover).");
     }
 
     private void ShowOrCreateOverlay()
@@ -508,6 +509,7 @@ public partial class MainWindow : Window
         if (_overlayWindow is null)
         {
             _overlayWindow = new OverlayWindow();
+            _overlayWindow.MuteToggleRequested += () => Dispatcher.BeginInvoke(ToggleMuteState);
             _overlayWindow.PositionChanged += (left, top) =>
             {
                 _config.OverlayLeft = Math.Round(left);
@@ -520,6 +522,8 @@ public partial class MainWindow : Window
         _overlayWindow.SetClickThrough(_config.OverlayClickThrough);
         if (!_overlayWindow.IsVisible)
             _overlayWindow.Show();
+
+        RefreshStatusVisuals();
     }
 
     private void UpdateOverlayControlsUi()
@@ -534,7 +538,8 @@ public partial class MainWindow : Window
     {
         MuteButtonLabel.Text = _voiceService.IsMuted ? "🔇 Desmutear" : "🎙️ Mutear";
 
-        if (!_voiceService.IsInitialized)
+        bool initialized = _voiceService.IsInitialized;
+        if (!initialized && _overlayWindow is null && !_voiceService.IsMuted)
             return;
 
         var activeLang = _config.ActiveListeningLanguage == CommandLanguage.English
@@ -546,30 +551,35 @@ public partial class MainWindow : Window
 
         if (_voiceService.IsMuted)
         {
-            SetBannerStatus($"MUTEADO [{langTag}]", "#451215", "#EF4444", "#F87171");
+            if (initialized)
+                SetBannerStatus($"MUTEADO [{langTag}]", "#451215", "#EF4444", "#F87171");
             SetOrbPalette("#FEE2E2", "#DC2626", "#2A0608", "#EF4444", "#88F87171", "#AAFCA5A5");
             trayState = TrayVisualState.Muted;
         }
         else if (_config.Mode == ListeningMode.Continuous)
         {
-            SetBannerStatus($"ESCUCHANDO [{langTag}]", "#092E22", "#10B981", "#34D399");
+            if (initialized)
+                SetBannerStatus($"ESCUCHANDO [{langTag}]", "#092E22", "#10B981", "#34D399");
             SetOrbPalette("#ECFDF5", "#10B981", "#021C15", "#10B981", "#8834D399", "#AA6EE7B7");
             trayState = TrayVisualState.Listening;
         }
         else if (_voiceService.IsPushToTalkHeld)
         {
-            SetBannerStatus($"PTT ACTIVO [{langTag}]", "#0A3A2A", "#34D399", "#6EE7B7");
+            if (initialized)
+                SetBannerStatus($"PTT ACTIVO [{langTag}]", "#0A3A2A", "#34D399", "#6EE7B7");
             SetOrbPalette("#FEF9C3", "#22C55E", "#052E16", "#34D399", "#994ADE80", "#BBBEF264");
             trayState = TrayVisualState.PushToTalkActive;
         }
         else
         {
-            SetBannerStatus($"PTT [{langTag}] ({_config.PushToTalkHotkey.DisplayText})", "#102347", "#3B82F6", "#60A5FA");
+            if (initialized)
+                SetBannerStatus($"PTT [{langTag}] ({_config.PushToTalkHotkey.DisplayText})", "#102347", "#3B82F6", "#60A5FA");
             SetOrbPalette("#EFF6FF", "#2563EB", "#061229", "#3B82F6", "#8860A5FA", "#AA93C5FD");
             trayState = TrayVisualState.PushToTalkReady;
         }
 
-        _trayService.UpdateState(trayState, _config.Mode, _voiceService.IsMuted, activeLang, overlayVisible);
+        if (initialized || _voiceService.IsMuted)
+            _trayService.UpdateState(trayState, _config.Mode, _voiceService.IsMuted, activeLang, overlayVisible);
         _overlayWindow?.UpdateState(trayState, activeLang);
     }
 

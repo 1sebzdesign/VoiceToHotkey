@@ -10,16 +10,29 @@ using VoiceToHotkey.Services;
 
 namespace VoiceToHotkey;
 
+public enum OrbPointerAction
+{
+    None,
+    ToggleMute,
+    StartDrag
+}
+
 public partial class OverlayWindow : Window
 {
     private const int GWL_EXSTYLE = -20;
     private const long WS_EX_TRANSPARENT = 0x00000020L;
     private const long WS_EX_TOOLWINDOW = 0x00000080L;
     private const long WS_EX_NOACTIVATE = 0x08000000L;
+    private const int WM_MOUSEACTIVATE = 0x0021;
+    private const int WM_NCHITTEST = 0x0084;
+    private const int HTTRANSPARENT = -1;
+    private const int MA_NOACTIVATE = 3;
     private const int VK_CONTROL = 0x11;
 
     private static readonly SolidColorBrush NormalRingBrush = new((Color)ColorConverter.ConvertFromString("#C89B3C"));
     private static readonly SolidColorBrush CtrlReadyRingBrush = new((Color)ColorConverter.ConvertFromString("#FDE68A"));
+    private static readonly SolidColorBrush ActiveToastBrush = new((Color)ColorConverter.ConvertFromString("#34D399"));
+    private static readonly SolidColorBrush MutedToastBrush = new((Color)ColorConverter.ConvertFromString("#F87171"));
 
     [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW", SetLastError = true)]
     private static extern nint GetWindowLongPtr(nint hWnd, int nIndex);
@@ -35,9 +48,13 @@ public partial class OverlayWindow : Window
     private bool _isClickThrough = true;
     private bool _isCtrlHeld;
     private bool _isDraggingOrb;
+    private bool _pendingClickInUnlockedMode;
+    private bool _isMutedVisual;
+    private Point _mouseDownDipPoint;
     private nint _hwnd;
 
     public event Action<double, double>? PositionChanged;
+    public event Action? MuteToggleRequested;
 
     public OverlayWindow()
     {
@@ -79,7 +96,51 @@ public partial class OverlayWindow : Window
     private void OverlayWindow_SourceInitialized(object? sender, EventArgs e)
     {
         _hwnd = new WindowInteropHelper(this).Handle;
+        HwndSource.FromHwnd(_hwnd)?.AddHook(WndProc);
         ApplyWindowStyles();
+    }
+
+    private nint WndProc(nint hwnd, int msg, nint wParam, nint lParam, ref bool handled)
+    {
+        if (msg == WM_MOUSEACTIVATE)
+        {
+            handled = true;
+            return new nint(MA_NOACTIVATE);
+        }
+
+        if (msg == WM_NCHITTEST)
+        {
+            int sx = (short)(lParam.ToInt64() & 0xFFFF);
+            int sy = (short)((lParam.ToInt64() >> 16) & 0xFFFF);
+
+            try
+            {
+                Point pt = PointFromScreen(new Point(sx, sy));
+                bool onOrb = IsPointInsideElement(MiniOrbHitGrid, pt);
+                bool onUnlockBadge = UnlockBadge.IsVisible && IsPointInsideElement(UnlockBadge, pt);
+
+                if (!onOrb && !onUnlockBadge)
+                {
+                    handled = true;
+                    return new nint(HTTRANSPARENT);
+                }
+            }
+            catch
+            {
+                // Fallback to default WPF hit-testing if transform not ready
+            }
+        }
+
+        return IntPtr.Zero;
+    }
+
+    private bool IsPointInsideElement(FrameworkElement element, Point windowDipPoint)
+    {
+        if (element.ActualWidth <= 0 || element.ActualHeight <= 0)
+            return false;
+
+        var rect = element.TransformToAncestor(this).TransformBounds(new Rect(0, 0, element.ActualWidth, element.ActualHeight));
+        return rect.Contains(windowDipPoint);
     }
 
     public void ApplyPosition(double left, double top)
@@ -101,8 +162,14 @@ public partial class OverlayWindow : Window
         Top = Math.Clamp(top, screenTop, Math.Max(screenTop, screenBottom - 80));
     }
 
-    public static bool ShouldEnableWin32ClickThrough(bool isLockedClickThrough, bool isCtrlHeld, bool isDraggingOrb) =>
-        isLockedClickThrough && !isCtrlHeld && !isDraggingOrb;
+    public static OrbPointerAction ResolveOrbPointerAction(bool isPositionLocked, bool isCtrlHeld, bool exceededDragThreshold)
+    {
+        if (isCtrlHeld)
+            return OrbPointerAction.StartDrag;
+        if (!isPositionLocked && exceededDragThreshold)
+            return OrbPointerAction.StartDrag;
+        return OrbPointerAction.ToggleMute;
+    }
 
     public void SetClickThrough(bool clickThrough)
     {
@@ -118,7 +185,6 @@ public partial class OverlayWindow : Window
 
         _isCtrlHeld = ctrlHeld;
         UpdateDragAffordance();
-        ApplyWindowStyles();
     }
 
     private void UpdateDragAffordance()
@@ -127,7 +193,7 @@ public partial class OverlayWindow : Window
         UnlockBadge.Visibility = _isClickThrough ? Visibility.Collapsed : Visibility.Visible;
 
         bool canDragNow = !_isClickThrough || _isCtrlHeld || _isDraggingOrb;
-        MiniOrbHitGrid.Cursor = canDragNow ? Cursors.SizeAll : Cursors.Arrow;
+        MiniOrbHitGrid.Cursor = canDragNow ? Cursors.SizeAll : Cursors.Hand;
 
         bool highlightCtrlReady = _isClickThrough && (_isCtrlHeld || _isDraggingOrb);
         MiniOuterRing.Stroke = highlightCtrlReady ? CtrlReadyRingBrush : NormalRingBrush;
@@ -141,18 +207,24 @@ public partial class OverlayWindow : Window
 
         long exStyle = GetWindowLongPtr(_hwnd, GWL_EXSTYLE).ToInt64();
         exStyle |= WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE;
-        if (ShouldEnableWin32ClickThrough(_isClickThrough, _isCtrlHeld, _isDraggingOrb))
-            exStyle |= WS_EX_TRANSPARENT;
-        else
-            exStyle &= ~WS_EX_TRANSPARENT;
+        // Keep WS_EX_TRANSPARENT cleared; WM_NCHITTEST handles pixel-precise click-through outside the Mini-Orb.
+        exStyle &= ~WS_EX_TRANSPARENT;
 
         _ = SetWindowLongPtr(_hwnd, GWL_EXSTYLE, new nint(exStyle));
     }
 
     public void UpdateState(TrayVisualState state, CommandLanguage activeLang)
     {
+        _isMutedVisual = state == TrayVisualState.Muted;
         string langTag = activeLang == CommandLanguage.English ? "EN" : "ES";
-        MiniLangText.Text = state == TrayVisualState.Muted ? "🔇" : langTag;
+        MiniLangText.Text = _isMutedVisual ? "🔇" : langTag;
+
+        if (_isMutedVisual)
+        {
+            MiniOrbScale.ScaleX = 0.72;
+            MiniOrbScale.ScaleY = 0.72;
+            MiniOrbGlow.BlurRadius = 14.0;
+        }
 
         switch (state)
         {
@@ -181,7 +253,7 @@ public partial class OverlayWindow : Window
 
     public void UpdateAudioLevel(double normalizedLevel)
     {
-        if (!IsVisible)
+        if (!IsVisible || _isMutedVisual)
             return;
 
         double clamped = Math.Clamp(normalizedLevel, 0.0, 1.0);
@@ -195,12 +267,26 @@ public partial class OverlayWindow : Window
     {
         ToastPhraseText.Text = phrase;
         ToastActionText.Text = keystrokeDisplay;
+        ToastActionText.Foreground = ActiveToastBrush;
+        ShowBannerWithDuration(1550);
+    }
 
+    public void ShowStatusToast(bool isMuted)
+    {
+        ToastPhraseText.Text = "Detección";
+        ToastActionText.Text = isMuted ? "PAUSADA 🔇" : "ACTIVA 🎙️";
+        ToastActionText.Foreground = isMuted ? MutedToastBrush : ActiveToastBrush;
+        ShowBannerWithDuration(1200);
+    }
+
+    private void ShowBannerWithDuration(int durationMs)
+    {
         ToastBanner.BeginAnimation(OpacityProperty, null);
         ToastBanner.Visibility = Visibility.Visible;
         ToastBanner.Opacity = 1.0;
 
         _toastHideTimer.Stop();
+        _toastHideTimer.Interval = TimeSpan.FromMilliseconds(durationMs);
         _toastHideTimer.Start();
     }
 
@@ -223,12 +309,61 @@ public partial class OverlayWindow : Window
                            || (Keyboard.Modifiers & ModifierKeys.Control) != 0
                            || (GetAsyncKeyState(VK_CONTROL) & 0x8000) != 0;
 
-        if (_isClickThrough && !ctrlDownNow)
+        if (ReferenceEquals(sender, UnlockBadge) || ctrlDownNow)
+        {
+            e.Handled = true;
+            ExecuteDragMove();
+            return;
+        }
+
+        if (_isClickThrough)
+        {
+            e.Handled = true;
+            MuteToggleRequested?.Invoke();
+            return;
+        }
+
+        // Unlocked mode without Ctrl: wait for slight drag (>5 px) vs clean click to mute
+        _pendingClickInUnlockedMode = true;
+        _mouseDownDipPoint = e.GetPosition(this);
+        MiniOrbHitGrid.CaptureMouse();
+        e.Handled = true;
+    }
+
+    private void MiniOrbHitGrid_MouseMove(object sender, MouseEventArgs e)
+    {
+        if (!_pendingClickInUnlockedMode || e.LeftButton != MouseButtonState.Pressed)
             return;
 
+        Point current = e.GetPosition(this);
+        double dist = (current - _mouseDownDipPoint).Length;
+        if (dist >= 5.0)
+        {
+            _pendingClickInUnlockedMode = false;
+            if (MiniOrbHitGrid.IsMouseCaptured)
+                MiniOrbHitGrid.ReleaseMouseCapture();
+
+            ExecuteDragMove();
+        }
+    }
+
+    private void MiniOrbHitGrid_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        if (!_pendingClickInUnlockedMode)
+            return;
+
+        _pendingClickInUnlockedMode = false;
+        if (MiniOrbHitGrid.IsMouseCaptured)
+            MiniOrbHitGrid.ReleaseMouseCapture();
+
+        e.Handled = true;
+        MuteToggleRequested?.Invoke();
+    }
+
+    private void ExecuteDragMove()
+    {
         _isDraggingOrb = true;
         UpdateDragAffordance();
-        ApplyWindowStyles();
 
         try
         {
@@ -244,7 +379,6 @@ public partial class OverlayWindow : Window
             _isDraggingOrb = false;
             _isCtrlHeld = (GetAsyncKeyState(VK_CONTROL) & 0x8000) != 0;
             UpdateDragAffordance();
-            ApplyWindowStyles();
         }
     }
 }
