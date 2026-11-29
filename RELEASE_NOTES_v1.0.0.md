@@ -34,3 +34,11 @@
 | **Ajustar Noise Gate** | Arrastrar la línea dorada sobre la barra de audio |
 
 > 💡 **Tip para juegos elevados / MMORPGs:** Si un juego corre como Administrador y no recibe las teclas, pulsa **`🛡️ Elevar a Admin`** en la barra superior. En juegos online como *World of Warcraft*, utiliza **1 comando de voz = 1 tecla** (sin secuencias multipaso `+ Paso`) para respetar las políticas del juego.
+
+---
+
+## ☕ Apoyar el proyecto
+
+Si la herramienta te sirve en tus partidas y quieres apoyar su desarrollo de forma opcional:
+
+[![Apoyar en Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/sebzduran) — [https://ko-fi.com/sebzduran](https://ko-fi.com/sebzduran)

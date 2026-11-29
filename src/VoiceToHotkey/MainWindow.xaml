@@ -1104,11 +1104,24 @@
                                VerticalAlignment="Center"/>
                 </StackPanel>
 
-                <TextBlock HorizontalAlignment="Right"
-                           VerticalAlignment="Center"
-                           Foreground="#9A8D7A"
-                           FontSize="11.5"
-                           Text="100% Offline • Moonshine v2 ES + Vosk EN • Win32 ScanCodes"/>
+                <StackPanel Orientation="Horizontal"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center">
+                    <TextBlock VerticalAlignment="Center"
+                               Foreground="#9A8D7A"
+                               FontSize="11.5"
+                               Margin="0,0,12,0"
+                               Text="100% Offline • Moonshine v2 ES + Vosk EN"/>
+
+                    <Button x:Name="KofiSupportButton"
+                            Style="{StaticResource AmberBronzeButton}"
+                            Padding="9,3"
+                            FontSize="11.5"
+                            Click="KofiSupportButton_Click"
+                            ToolTip="Apoyar el desarrollo de VoiceToHotkey en Ko-fi (https://ko-fi.com/sebzduran)">
+                        <TextBlock Text="☕ Apoyar en Ko-fi" FontWeight="SemiBold"/>
+                    </Button>
+                </StackPanel>
             </Grid>
         </Border>
     </Grid>

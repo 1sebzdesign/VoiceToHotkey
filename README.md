@@ -4,6 +4,8 @@
 
 Aplicación nativa para **Windows (64 bits)** escrita en **C# / .NET 10 + WPF** pensada para **videojuegos (MMORPG / RPG / FPS) y productividad**. Escucha comandos de voz **100% offline** en **Español e Inglés** y envía **Hardware Scan Codes** reales (`Win32 SendInput`) hacia cualquier juego o aplicación activa.
 
+[![Apoyar en Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/sebzduran)
+
 <br clear="left"/>
 
 ![Interfaz de VoiceToHotkey](docs/screenshot.png)
@@ -65,6 +67,14 @@ dotnet test VoiceToHotkey.slnx
 # Generar build autocontenido para distribuir (Windows x64)
 dotnet publish src/VoiceToHotkey/VoiceToHotkey.csproj -c Release -r win-x64 --self-contained true -o release\VoiceToHotkey
 ```
+
+## ☕ Apoyar el proyecto
+
+Si **VoiceToHotkey** te resulta útil en tus partidas o streams y quieres invitarme un café, puedes hacerlo de forma totalmente opcional en Ko-fi:
+
+[![Apoyar en Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/sebzduran) — [ko-fi.com/sebzduran](https://ko-fi.com/sebzduran)
+
+---
 
 ## 📄 Licencia
 

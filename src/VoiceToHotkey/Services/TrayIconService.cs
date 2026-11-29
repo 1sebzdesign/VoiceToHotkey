@@ -32,6 +32,7 @@ public sealed class TrayIconService : IDisposable
     public event Action? ToggleOverlayRequested;
     public event Action<CommandLanguage>? LanguageChangeRequested;
     public event Action<ListeningMode>? ModeChangeRequested;
+    public event Action? SupportRequested;
     public event Action? ExitRequested;
 
     [DllImport("user32.dll", SetLastError = true)]
@@ -63,6 +64,9 @@ public sealed class TrayIconService : IDisposable
         _pttMenuItem = new ToolStripMenuItem("Modo Push-to-Talk");
         _pttMenuItem.Click += (_, _) => ModeChangeRequested?.Invoke(ListeningMode.PushToTalk);
 
+        var kofiItem = new ToolStripMenuItem("☕ Apoyar en Ko-fi...");
+        kofiItem.Click += (_, _) => SupportRequested?.Invoke();
+
         var exitItem = new ToolStripMenuItem("Salir completamente");
         exitItem.Click += (_, _) => ExitRequested?.Invoke();
 
@@ -77,6 +81,7 @@ public sealed class TrayIconService : IDisposable
         menu.Items.Add(_continuousMenuItem);
         menu.Items.Add(_pttMenuItem);
         menu.Items.Add(new ToolStripSeparator());
+        menu.Items.Add(kofiItem);
         menu.Items.Add(exitItem);
 
         _grimoireBaseBitmap = TryLoadGrimoireBitmap();

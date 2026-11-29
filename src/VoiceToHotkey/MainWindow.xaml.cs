@@ -26,6 +26,8 @@ public partial class MainWindow : Window
         PttHotkey
     }
 
+    private const string KofiUrl = "https://ko-fi.com/sebzduran";
+
     private readonly ConfigService _configService;
     private readonly ModelManagerService _modelManager;
     private readonly KeystrokeService _keystrokeService;
@@ -121,6 +123,7 @@ public partial class MainWindow : Window
         _trayService.ToggleOverlayRequested += () => Dispatcher.BeginInvoke(ToggleOverlayState);
         _trayService.LanguageChangeRequested += lang => Dispatcher.BeginInvoke(() => SetActiveLanguage(lang));
         _trayService.ModeChangeRequested += mode => Dispatcher.BeginInvoke(() => SetListeningMode(mode));
+        _trayService.SupportRequested += () => Dispatcher.BeginInvoke(OpenKofiSupportPage);
         _trayService.ExitRequested += () => Dispatcher.BeginInvoke(() =>
         {
             _forceExit = true;
@@ -1383,6 +1386,23 @@ public partial class MainWindow : Window
     }
 
     private void ClearLog_Click(object sender, RoutedEventArgs e) => ActivityLogList.Items.Clear();
+
+    private void KofiSupportButton_Click(object sender, RoutedEventArgs e) => OpenKofiSupportPage();
+
+    private static void OpenKofiSupportPage()
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo(KofiUrl)
+            {
+                UseShellExecute = true
+            });
+        }
+        catch
+        {
+            // Ignore shell open error
+        }
+    }
 
     private void AppendLog(string message)
     {
