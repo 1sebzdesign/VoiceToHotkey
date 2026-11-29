@@ -1,0 +1,15 @@
+bin/
+obj/
+.vs/
+.vscode/
+/publish/
+/release/
+/data/
+data/models/
+*.zip
+*.onnx
+*.ort
+error.log
+*.user
+*.suo
+Thumbs.db

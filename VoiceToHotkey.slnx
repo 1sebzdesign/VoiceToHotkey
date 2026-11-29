@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/VoiceToHotkey/VoiceToHotkey.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/VoiceToHotkey.Tests/VoiceToHotkey.Tests.csproj" />
+  </Folder>
+</Solution>
