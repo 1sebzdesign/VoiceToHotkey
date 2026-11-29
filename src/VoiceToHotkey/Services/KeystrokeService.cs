@@ -156,16 +156,37 @@ public sealed class KeystrokeService
             {
                 ct.ThrowIfCancellationRequested();
                 var step = validSteps[i];
-                await PressAndReleaseAsync(step.Keystroke, step.HoldDurationMs, ct).ConfigureAwait(false);
+                int effectiveHoldMs = i > 0 && step.RandomJitterPercent > 0
+                    ? ComputeRandomizedDurationMs(step.HoldDurationMs, step.RandomJitterPercent, (Random.Shared.NextDouble() * 2.0) - 1.0, minMs: 10, maxMs: 5000)
+                    : step.HoldDurationMs;
+
+                await PressAndReleaseAsync(step.Keystroke, effectiveHoldMs, ct).ConfigureAwait(false);
 
                 if (i < validSteps.Count - 1 && step.DelayAfterMs > 0)
-                    await Task.Delay(Math.Clamp(step.DelayAfterMs, 0, 5000), ct).ConfigureAwait(false);
+                {
+                    int effectiveDelayMs = ComputeRandomizedDurationMs(step.DelayAfterMs, step.RandomJitterPercent, (Random.Shared.NextDouble() * 2.0) - 1.0, minMs: 1, maxMs: 10000);
+                    await Task.Delay(effectiveDelayMs, ct).ConfigureAwait(false);
+                }
             }
         }
         catch (OperationCanceledException)
         {
             // Cancelled cleanly on mute, profile switch, or next macro trigger
         }
+    }
+
+    public static int ComputeRandomizedDurationMs(int baseMs, int jitterPercent, double unitSample, int minMs = 1, int maxMs = 10000)
+    {
+        if (baseMs <= 0)
+            return 0;
+
+        int clampedPct = Math.Clamp(jitterPercent, 0, 80);
+        if (clampedPct == 0)
+            return Math.Clamp(baseMs, minMs, maxMs);
+
+        double clampedSample = Math.Clamp(unitSample, -1.0, 1.0);
+        double factor = 1.0 + (clampedPct / 100.0) * clampedSample;
+        return Math.Clamp((int)Math.Round(baseMs * factor), minMs, maxMs);
     }
 
     public async Task PressAndReleaseAsync(HotKeyBinding binding, int holdDurationMs = 55, CancellationToken ct = default)

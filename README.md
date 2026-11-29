@@ -43,7 +43,7 @@ Si solo quieres usar la aplicación con tus amigos **sin instalar Visual Studio 
 - **Feedback de Sonido RPG por Comando:**
   - Selector individual de efectos sintetizados en memoria (`Arcane Chime`, `Fire Pulse`, `Healing Aura`, `Tactical Rune`) con botón de previsualización **`🔊`**.
 - **Macros / Secuencias Combo (`+ Paso`) & Perfiles JSON:**
-  - Encadena varios pasos con espera configurable en ms, exporta/importa perfiles en JSON para compartir atajos con tu equipo y usa **Escucha Continua + Mute (`F9`)** o **Push-to-Talk (`Mouse4`)**.
+  - Encadena varios pasos con espera configurable en ms y variación aleatoria porcentual (**`±Rand %`** `0%–80%` para evitar cadencias periódicas exactas), exporta/importa perfiles en JSON para compartir atajos con tu equipo y usa **Escucha Continua + Mute (`F9`)** o **Push-to-Talk (`Mouse4`)**.
 
 ---
 

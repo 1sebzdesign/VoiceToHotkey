@@ -20,7 +20,7 @@
 - **Botón `🎙️ Aprender` (Auto-Alias Fonético):** Graba una palabra frente al micrófono y agrega automáticamente cómo la interpreta el motor de voz.
 - **Umbral Visual de Ruido (`Noise Gate`):** Arrastra (o usa la rueda del mouse sobre) la aguja dorada en la barra de energía del micrófono (`0%–60%`) para bloquear ruidos de fondo.
 - **Feedback de Sonido RPG por Comando:** Efectos sintetizados integrados (`Arcane Chime`, `Fire Pulse`, `Healing Aura`, `Tactical Rune`) con prueba inmediata `🔊`.
-- **Hardware ScanCodes + Macros Combo (`+ Paso`):** Envío real vía `Win32 SendInput`, soporte para `Click Izquierdo`, `Click Derecho`, `Mouse Central`, `Mouse4/5`, modo *Tap* / *Toggle (Mantener)*, secuencias multipaso y perfiles exportables en `.json`.
+- **Hardware ScanCodes + Macros Combo (`+ Paso`):** Envío real vía `Win32 SendInput`, soporte para `Click Izquierdo`, `Click Derecho`, `Mouse Central`, `Mouse4/5`, modo *Tap* / *Toggle (Mantener)*, secuencias multipaso con espera y **aleatorización porcentual (`±Rand %` `0%–80%`)** para evitar disparos periódicos idénticos, además de perfiles exportables en `.json`.
 
 ---
 

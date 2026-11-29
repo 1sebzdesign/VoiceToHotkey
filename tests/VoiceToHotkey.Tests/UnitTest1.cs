@@ -391,4 +391,37 @@ public class VoiceToHotkeyCoreTests(ITestOutputHelper output)
             OrbPointerAction.StartDrag,
             OverlayWindow.ResolveOrbPointerAction(isPositionLocked: false, isCtrlHeld: false, exceededDragThreshold: true));
     }
+
+    [Fact]
+    public void ComputeRandomizedDurationMs_AppliesPercentageJitterWithinBounds_AndFormatsDisplay()
+    {
+        // Zero jitter returns exact clamped base value regardless of random sample
+        Assert.Equal(100, KeystrokeService.ComputeRandomizedDurationMs(100, jitterPercent: 0, unitSample: -1.0));
+        Assert.Equal(100, KeystrokeService.ComputeRandomizedDurationMs(100, jitterPercent: 0, unitSample: 1.0));
+
+        // 25% jitter around 100ms maps [-1.0 .. +1.0] -> [75ms .. 125ms]
+        Assert.Equal(75, KeystrokeService.ComputeRandomizedDurationMs(100, jitterPercent: 25, unitSample: -1.0));
+        Assert.Equal(100, KeystrokeService.ComputeRandomizedDurationMs(100, jitterPercent: 25, unitSample: 0.0));
+        Assert.Equal(125, KeystrokeService.ComputeRandomizedDurationMs(100, jitterPercent: 25, unitSample: 1.0));
+
+        // Jitter above 80% is safely clamped to 80% (100ms -> min 20ms, max 180ms)
+        Assert.Equal(20, KeystrokeService.ComputeRandomizedDurationMs(100, jitterPercent: 95, unitSample: -1.0));
+        Assert.Equal(180, KeystrokeService.ComputeRandomizedDurationMs(100, jitterPercent: 95, unitSample: 1.0));
+
+        var step = new MacroStep
+        {
+            Keystroke = new HotKeyBinding { ScanCode = 2, KeyName = "1" },
+            HoldDurationMs = 55,
+            DelayAfterMs = 120,
+            RandomJitterPercent = 25
+        };
+        Assert.Contains("(±25%)", step.DisplayText);
+
+        var cmd = new VoiceCommandEntry
+        {
+            SpanishPhrases = "combo",
+            MacroSteps = [step]
+        };
+        Assert.Equal("Combo (1p ±25%)", cmd.ActionModeDisplay);
+    }
 }

@@ -775,6 +775,21 @@ public partial class MainWindow : Window
         _stagedMacroSteps.Clear();
         foreach (var step in entry.MacroSteps)
             _stagedMacroSteps.Add(step.Clone());
+
+        bool prevSuppress = _suppressUiEvents;
+        _suppressUiEvents = true;
+        if (entry.MacroSteps.Count > 0)
+        {
+            MacroStepDelayInput.Text = entry.MacroSteps[0].DelayAfterMs.ToString();
+            MacroStepJitterInput.Text = entry.MacroSteps[0].RandomJitterPercent.ToString();
+        }
+        else
+        {
+            MacroStepDelayInput.Text = "80";
+            MacroStepJitterInput.Text = "20";
+        }
+        _suppressUiEvents = prevSuppress;
+
         RefreshMacroStepsUi();
         UpdateStagedCommandKeyLabel();
 
@@ -797,7 +812,13 @@ public partial class MainWindow : Window
 
         _stagedCommandBinding = new HotKeyBinding();
         _stagedMacroSteps.Clear();
+
+        bool prevSuppress = _suppressUiEvents;
+        _suppressUiEvents = true;
         MacroStepDelayInput.Text = "80";
+        MacroStepJitterInput.Text = "20";
+        _suppressUiEvents = prevSuppress;
+
         RefreshMacroStepsUi();
         UpdateStagedCommandKeyLabel();
 
@@ -905,17 +926,38 @@ public partial class MainWindow : Window
             holdMs = 55;
         if (!int.TryParse(MacroStepDelayInput.Text, out int delayMs))
             delayMs = 80;
+        int jitterPct = ParseMacroJitterPercent();
 
         _stagedMacroSteps.Add(new MacroStep
         {
             Keystroke = _stagedCommandBinding.Clone(),
             HoldDurationMs = Math.Clamp(holdMs, 10, 5000),
-            DelayAfterMs = Math.Clamp(delayMs, 0, 5000)
+            DelayAfterMs = Math.Clamp(delayMs, 0, 5000),
+            RandomJitterPercent = jitterPct
         });
 
         _stagedCommandBinding = new HotKeyBinding();
         RefreshMacroStepsUi();
         UpdateStagedCommandKeyLabel();
+    }
+
+    private void MacroStepJitterInput_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (_suppressUiEvents || _stagedMacroSteps.Count == 0 || MacroStepsList is null)
+            return;
+
+        int jitterPct = ParseMacroJitterPercent();
+        foreach (var step in _stagedMacroSteps)
+            step.RandomJitterPercent = jitterPct;
+
+        MacroStepsList.Items.Refresh();
+    }
+
+    private int ParseMacroJitterPercent()
+    {
+        if (MacroStepJitterInput is null || !int.TryParse(MacroStepJitterInput.Text, out int pct))
+            return 0;
+        return Math.Clamp(pct, 0, 80);
     }
 
     private void RemoveMacroStepBtn_Click(object sender, RoutedEventArgs e)
@@ -981,7 +1023,8 @@ public partial class MainWindow : Window
                 {
                     Keystroke = _stagedCommandBinding.Clone(),
                     HoldDurationMs = Math.Clamp(holdMs, 10, 5000),
-                    DelayAfterMs = 0
+                    DelayAfterMs = 0,
+                    RandomJitterPercent = ParseMacroJitterPercent()
                 });
             }
             finalKeystroke = finalSteps[0].Keystroke.Clone();

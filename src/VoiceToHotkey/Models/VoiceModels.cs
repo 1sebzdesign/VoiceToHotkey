@@ -45,15 +45,19 @@ public sealed class MacroStep
     public HotKeyBinding Keystroke { get; set; } = new();
     public int HoldDurationMs { get; set; } = 55;
     public int DelayAfterMs { get; set; } = 80;
+    public int RandomJitterPercent { get; set; } = 0;
 
     [JsonIgnore]
-    public string DisplayText => $"{Keystroke.DisplayText} ({HoldDurationMs}ms) ⏱️ +{DelayAfterMs}ms";
+    public string DisplayText => RandomJitterPercent > 0
+        ? $"{Keystroke.DisplayText} ({HoldDurationMs}ms) ⏱️ +{DelayAfterMs}ms (±{RandomJitterPercent}%)"
+        : $"{Keystroke.DisplayText} ({HoldDurationMs}ms) ⏱️ +{DelayAfterMs}ms";
 
     public MacroStep Clone() => new()
     {
         Keystroke = Keystroke.Clone(),
         HoldDurationMs = Math.Clamp(HoldDurationMs, 10, 5000),
-        DelayAfterMs = Math.Clamp(DelayAfterMs, 0, 5000)
+        DelayAfterMs = Math.Clamp(DelayAfterMs, 0, 5000),
+        RandomJitterPercent = Math.Clamp(RandomJitterPercent, 0, 80)
     };
 }
 
@@ -270,14 +274,25 @@ public sealed class VoiceCommandEntry : INotifyPropertyChanged
     }
 
     [JsonIgnore]
-    public string ActionModeDisplay =>
-        MacroSteps.Count > 0
-            ? $"Combo ({MacroSteps.Count} pasos)"
-            : ActionMode switch
+    public string ActionModeDisplay
+    {
+        get
+        {
+            if (MacroSteps.Count > 0)
+            {
+                int maxJitter = MacroSteps.Max(s => s.RandomJitterPercent);
+                return maxJitter > 0
+                    ? $"Combo ({MacroSteps.Count}p ±{maxJitter}%)"
+                    : $"Combo ({MacroSteps.Count} pasos)";
+            }
+
+            return ActionMode switch
             {
                 KeyActionMode.ToggleHold => "Toggle (Mantener)",
                 _ => $"Tap ({HoldDurationMs} ms)"
             };
+        }
+    }
 
     [JsonIgnore]
     public string SpanishSummary
